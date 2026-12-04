@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="اختبار تفاعلي في خوارزميات استبدال الصفحات: LFU وMFU وLRU وFIFO">
+<title>اختبار خوارزميات استبدال الصفحات</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#667085;--line:#e3e8f0;--blue:#3157c8;--bluebg:#edf2ff;--green:#137a45;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65}
+main{max-width:760px;margin:24px auto;padding:0 14px 40px}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 22px #18234a0a}
+h1{font-size:clamp(22px,5vw,29px);margin:0 0 6px}h2{font-size:20px;margin:10px 0}.muted,.small{color:var(--muted)}.small{font-size:13px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.pill{background:var(--bluebg);color:#29459e;padding:4px 10px;border-radius:30px;font-size:13px}
+.track{height:8px;background:#e9edf5;border-radius:20px;overflow:hidden}.bar{height:100%;background:var(--blue);width:0;transition:width .2s}
+.qpanel{margin-top:15px}.topline{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px}
+.algo{color:var(--blue);font-weight:800}.sequence{direction:ltr;display:flex;gap:7px;flex-wrap:wrap;margin:12px 0;justify-content:flex-start}
+.num{background:#f2f4f8;border:1px solid #e0e5ee;border-radius:8px;min-width:34px;text-align:center;padding:5px 8px;font-weight:750}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.answer{border:1px solid var(--line);background:white;color:var(--ink);border-radius:12px;padding:12px;font-size:18px;font-weight:750;cursor:pointer}
+.answer.selected{border:2px solid var(--blue);background:var(--bluebg);color:#29459e}.answer:focus-visible,.btn:focus-visible{outline:3px solid #9bb2ff;outline-offset:2px}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.btn{border:0;border-radius:11px;padding:11px 17px;font-size:15px;font-weight:750;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#eef0f5;color:#344054}.success{background:#137a45;color:white}.btn:disabled{opacity:.42;cursor:not-allowed}
+.hidden{display:none}.score{font-size:36px;font-weight:850;color:var(--blue)}.review{border-top:1px solid var(--line);padding:13px 0}.right{color:var(--green)}.wrong{color:var(--red)}
+footer{text-align:center;margin:16px 0;color:var(--muted);font-size:12px}
+@media(max-width:480px){main{margin:12px auto}.panel{padding:16px}.answers{gap:8px}.answer{padding:11px}}
+</style>
+</head>
+<body>
+<main>
+<section class="panel">
+<h1>اختبار خوارزميات استبدال الصفحات</h1>
+<p class="muted">20 سؤال اختيار من متعدد في LFU وMFU وLRU وFIFO. لن تظهر الإجابات الصحيحة إلا بعد إنهاء الاختبار.</p>
+<div class="pills"><span class="pill">20 سؤالًا</span><span class="pill">4 خوارزميات</span><span class="pill">تصحيح في النهاية</span></div>
+<div class="track"><div class="bar" id="bar"></div></div>
+<p class="small" id="progress">السؤال 1 من 20</p>
+</section>
+<section class="panel qpanel" id="quiz" aria-live="polite">
+<div class="topline"><span id="qnum">السؤال 1</span><span id="level">المستوى: سهل</span></div>
+<h2><span class="algo" id="algo">LFU</span> — <span id="arabic">الأقل تكرارًا</span></h2>
+<div class="small">سلسلة الصفحات (اقرأ من اليسار إلى اليمين):</div>
+<div class="sequence" id="sequence"></div>
+<div class="pills"><span class="pill" id="frameCount">عدد الإطارات: 3</span><span class="pill">ابدأ بإطارات فارغة</span></div>
+<p><strong>كم عدد أخطاء الصفحات (Page Faults)؟</strong></p>
+<div class="answers" id="answers"></div>
+<div class="actions"><button class="btn secondary" id="prev" type="button">السابق</button><button class="btn primary" id="next" type="button" disabled>التالي</button></div>
+<p class="small" id="answered" aria-live="polite">تمت الإجابة عن 0 من 20 سؤالًا</p>
+</section>
+<section class="panel hidden" id="result" aria-live="polite"></section>
+<footer>قاعدة التعادل في LFU وMFU: تُستبدل الصفحة الأقدم دخولًا من بين الصفحات المتعادلة.</footer>
+</main>
+<script>
+"use strict";
+const questions = [{"algo": "LFU", "arabic": "الأقل تكرارًا", "level": "سهل", "frames": 3, "seq": [1, 2, 3, 1, 2, 4, 1, 2, 3, 4], "answer": 6, "options": [4, 7, 6, 5, 8]}, {"algo": "LFU", "arabic": "الأقل تكرارًا", "level": "سهل", "frames": 3, "seq": [1, 2, 1, 3, 2, 4, 1, 2, 5], "answer": 5, "options": [4, 6, 7, 5, 3]}, {"algo": "LFU", "arabic": "الأقل تكرارًا", "level": "متوسط", "frames": 3, "seq": [4, 1, 2, 4, 3, 1, 4, 2, 5, 1, 2, 3], "answer": 10, "options": [12, 8, 10, 9, 11]}, {"algo": "LFU", "arabic": "الأقل تكرارًا", "level": "متوسط", "frames": 3, "seq": [1, 2, 3, 1, 4, 2, 1, 5, 2, 4, 1], "answer": 7, "options": [8, 9, 7, 6, 5]}, {"algo": "LFU", "arabic": "الأقل تكرارًا", "level": "صعب", "frames": 3, "seq": [2, 1, 2, 3, 1, 4, 2, 1, 5, 3, 2, 4, 1], "answer": 7, "options": [7, 6, 8, 9, 5]}, {"algo": "MFU", "arabic": "الأكثر تكرارًا", "level": "سهل", "frames": 3, "seq": [1, 2, 1, 3, 1, 2, 4, 5], "answer": 5, "options": [6, 3, 7, 4, 5]}, {"algo": "MFU", "arabic": "الأكثر تكرارًا", "level": "سهل", "frames": 3, "seq": [1, 2, 3, 1, 2, 4, 1, 5, 2], "answer": 7, "options": [5, 8, 7, 6, 9]}, {"algo": "MFU", "arabic": "الأكثر تكرارًا", "level": "متوسط", "frames": 3, "seq": [2, 1, 2, 3, 2, 1, 4, 2, 5, 1], "answer": 7, "options": [9, 8, 7, 5, 6]}, {"algo": "MFU", "arabic": "الأكثر تكرارًا", "level": "متوسط", "frames": 3, "seq": [1, 2, 3, 1, 4, 1, 2, 5, 1, 3, 2], "answer": 8, "options": [8, 9, 10, 6, 7]}, {"algo": "MFU", "arabic": "الأكثر تكرارًا", "level": "صعب", "frames": 3, "seq": [3, 1, 3, 2, 1, 4, 3, 2, 5, 1, 3, 4], "answer": 8, "options": [10, 7, 6, 8, 9]}, {"algo": "LRU", "arabic": "الأقدم استخدامًا", "level": "سهل", "frames": 3, "seq": [1, 2, 3, 1, 4, 2, 5], "answer": 6, "options": [7, 4, 8, 5, 6]}, {"algo": "LRU", "arabic": "الأقدم استخدامًا", "level": "سهل", "frames": 3, "seq": [1, 2, 1, 3, 1, 2, 4, 1], "answer": 4, "options": [4, 2, 6, 3, 5]}, {"algo": "LRU", "arabic": "الأقدم استخدامًا", "level": "متوسط", "frames": 3, "seq": [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2], "answer": 9, "options": [8, 10, 9, 7, 11]}, {"algo": "LRU", "arabic": "الأقدم استخدامًا", "level": "متوسط", "frames": 3, "seq": [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], "answer": 10, "options": [10, 11, 9, 8, 12]}, {"algo": "LRU", "arabic": "الأقدم استخدامًا", "level": "صعب", "frames": 3, "seq": [2, 3, 2, 1, 5, 2, 4, 5, 3, 2, 5, 2], "answer": 7, "options": [9, 8, 5, 7, 6]}, {"algo": "FIFO", "arabic": "الأقدم وصولًا", "level": "سهل", "frames": 3, "seq": [1, 2, 3, 1, 4, 5], "answer": 5, "options": [6, 5, 7, 4, 3]}, {"algo": "FIFO", "arabic": "الأقدم وصولًا", "level": "سهل", "frames": 3, "seq": [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], "answer": 9, "options": [11, 10, 8, 7, 9]}, {"algo": "FIFO", "arabic": "الأقدم وصولًا", "level": "متوسط", "frames": 3, "seq": [2, 3, 2, 1, 5, 2, 4, 5, 3, 2, 5, 2], "answer": 9, "options": [8, 11, 9, 10, 7]}, {"algo": "FIFO", "arabic": "الأقدم وصولًا", "level": "متوسط", "frames": 4, "seq": [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], "answer": 10, "options": [10, 11, 9, 8, 12]}, {"algo": "FIFO", "arabic": "الأقدم وصولًا", "level": "صعب", "frames": 3, "seq": [4, 3, 2, 1, 4, 3, 5, 4, 3, 2, 1, 5], "answer": 9, "options": [9, 10, 7, 8, 11]}];
+const state = {index:0, answers:Array(questions.length).fill(null), finished:false};
+const $ = id => document.getElementById(id);
+const labels = {LFU:"الأقل تكرارًا",MFU:"الأكثر تكرارًا",LRU:"الأقدم استخدامًا",FIFO:"الأقدم وصولًا"};
+function render(){
+ const q=questions[state.index], i=state.index;
+ $("qnum").textContent=`السؤال ${i+1} من ${questions.length}`;
+ $("progress").textContent=`السؤال ${i+1} من ${questions.length}`;
+ $("bar").style.width=`${(i/questions.length)*100}%`;
+ $("level").textContent=`المستوى: ${q.level}`;
+ $("algo").textContent=q.algo; $("arabic").textContent=labels[q.algo];
+ $("sequence").replaceChildren(...q.seq.map(n=>{const s=document.createElement("span");s.className="num";s.textContent=n;return s;}));
+ $("frameCount").textContent=`عدد الإطارات: ${q.frames}`;
+ const area=$("answers"); area.replaceChildren();
+ q.options.forEach(value=>{
+  const b=document.createElement("button");b.type="button";b.className="answer";
+  b.textContent=value;b.setAttribute("aria-pressed",String(state.answers[i]===value));
+  if(state.answers[i]===value)b.classList.add("selected");
+  b.addEventListener("click",()=>{state.answers[i]=value;render();});
+  area.appendChild(b);
+ });
+ $("prev").disabled=i===0;
+ $("next").disabled=state.answers[i]===null;
+ $("next").textContent=i===questions.length-1?"إنهاء الاختبار":"التالي";
+ $("answered").textContent=`تمت الإجابة عن ${state.answers.filter(v=>v!==null).length} من ${questions.length} سؤالًا`;
+}
+function explanation(algo){
+ return {LFU:"نستبدل الصفحة الأقل تكرارًا. عند التعادل نختار الأقدم دخولًا.",MFU:"نستبدل الصفحة الأكثر تكرارًا. عند التعادل نختار الأقدم دخولًا.",LRU:"نستبدل الصفحة التي مرّ أطول وقت منذ آخر استخدام لها.",FIFO:"نستبدل الصفحة التي دخلت الإطارات أولًا."}[algo];
+}
+function finish(){
+ const score=questions.reduce((n,q,i)=>n+(state.answers[i]===q.answer?1:0),0);
+ $("quiz").classList.add("hidden");$("bar").style.width="100%";
+ const result=$("result");result.classList.remove("hidden");
+ const heading=document.createElement("h2");heading.textContent="انتهى الاختبار!";result.appendChild(heading);
+ const scoreEl=document.createElement("div");scoreEl.className="score";scoreEl.textContent=`${score} / ${questions.length}`;result.appendChild(scoreEl);
+ const msg=document.createElement("p");msg.textContent=score>=18?"ممتاز!":score>=14?"أداء جيد جدًا!":score>=10?"بداية جيدة، راجع الأخطاء.":"لا بأس، راجع القواعد ثم أعد المحاولة.";result.appendChild(msg);
+ const reviewTitle=document.createElement("h3");reviewTitle.textContent="مراجعة الإجابات";result.appendChild(reviewTitle);
+ questions.forEach((q,i)=>{
+  const block=document.createElement("div");block.className="review";
+  const title=document.createElement("strong");title.textContent=`${i+1}. ${q.algo} — ${labels[q.algo]}`;block.appendChild(title);
+  const status=document.createElement("p");status.className=state.answers[i]===q.answer?"right":"wrong";
+  status.textContent=state.answers[i]===q.answer?"إجابتك صحيحة":"إجابتك غير صحيحة";block.appendChild(status);
+  const response=document.createElement("p");response.textContent=`إجابتك: ${state.answers[i]===null?"لم تجب":state.answers[i]} | الإجابة الصحيحة: ${q.answer}`;block.appendChild(response);
+  const why=document.createElement("p");why.className="small";why.textContent=explanation(q.algo);block.appendChild(why);
+  result.appendChild(block);
+ });
+ const restart=document.createElement("button");restart.className="btn primary";restart.textContent="إعادة الاختبار";restart.addEventListener("click",()=>{
+  state.index=0;state.answers.fill(null);result.classList.add("hidden");result.replaceChildren();$("quiz").classList.remove("hidden");render();window.scrollTo({top:0,behavior:"smooth"});
+ });result.appendChild(restart);
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+$("prev").addEventListener("click",()=>{if(state.index>0){state.index--;render();}});
+$("next").addEventListener("click",()=>{
+ if(state.answers[state.index]===null)return;
+ if(state.index<questions.length-1){state.index++;render();}
+ else finish();
+});
+render();
+</script>
+</body></html>
